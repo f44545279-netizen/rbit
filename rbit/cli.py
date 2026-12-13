@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import base64
+import binascii
 import json
 import logging
 import os
@@ -15,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -5022,6 +5025,38 @@ def _mask_secret_values(value: Any, key: str = "") -> Any:
     return value
 
 
+#: Image types a phone may attach to a turn, and the most bytes one image may carry.
+MOBILE_IMAGE_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/gif": ".gif"}
+MOBILE_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
+
+def _save_mobile_images(workspace: Path, images: list[Any]) -> tuple[list[str], str | None]:
+    """Write base64 images sent by the phone under `.rbit/attachments/` in the workspace.
+
+    Returns the workspace-relative paths (to be sent as `@path` references, like files typed
+    in the terminal) or an error message. Names are generated here; the phone never picks them.
+    """
+    folder = workspace / ".rbit" / "attachments"
+    saved: list[str] = []
+    for item in images[:8]:
+        if not isinstance(item, dict):
+            return [], "image must be an object"
+        suffix = MOBILE_IMAGE_TYPES.get(str(item.get("mime") or "").lower())
+        if suffix is None:
+            return [], "unsupported image type"
+        try:
+            data = base64.b64decode(str(item.get("data") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            return [], "image is not valid base64"
+        if not data or len(data) > MOBILE_IMAGE_MAX_BYTES:
+            return [], "image is empty or larger than 5 MB"
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f"{uuid.uuid4().hex}{suffix}"
+        target.write_bytes(data)
+        saved.append(target.relative_to(workspace).as_posix())
+    return saved, None
+
+
 def _run_serve(
     args: argparse.Namespace,
     hostname: str = "127.0.0.1",
@@ -5968,6 +6003,13 @@ def _run_serve(
             if req is None:
                 return
             prompt_text = str(req.get("prompt") or "").strip()
+            images = req.get("images")
+            if isinstance(images, list) and images:
+                saved, image_error = _save_mobile_images(workspace, images)
+                if image_error:
+                    self._send_json({"error": image_error}, 400)
+                    return
+                prompt_text = (prompt_text + "".join(" @" + rel for rel in saved)).strip()
             if not prompt_text:
                 self._send_json({"error": "prompt is required"}, 400)
                 return
