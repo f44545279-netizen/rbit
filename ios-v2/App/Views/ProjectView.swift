@@ -81,9 +81,9 @@ struct ProjectView: View {
             }
             .refreshable { await model.refresh(full: true) }
 
-            Composer(settings: settings, placeholder: "Новая задача в \(model.workspaceName)…") { text in
+            Composer(settings: settings, placeholder: "Новая задача в \(model.workspaceName)…") { text, images in
                 Task {
-                    if let id = await model.send(text, in: nil) { model.path.append(.session(id)) }
+                    if let id = await model.send(text, in: nil, images: images) { model.path.append(.session(id)) }
                 }
             }
         }

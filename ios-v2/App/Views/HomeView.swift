@@ -44,9 +44,9 @@ struct HomeView: View {
             .scrollDismissesKeyboard(.interactively)
             .refreshable { await model.refresh(full: true) }
 
-            Composer(settings: settings, placeholder: "Опиши задачу для агента…") { text in
+            Composer(settings: settings, placeholder: "Опиши задачу для агента…") { text, images in
                 Task {
-                    if let id = await model.send(text, in: nil) {
+                    if let id = await model.send(text, in: nil, images: images) {
                         model.path.append(.session(id))
                     }
                 }

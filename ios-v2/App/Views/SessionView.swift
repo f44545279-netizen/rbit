@@ -46,7 +46,7 @@ struct SessionView: View {
                 settings: settings,
                 placeholder: placeholder,
                 isRunning: turn?.isRunning ?? model.isRunning(sessionID),
-                onSend: { text in Task { await model.send(text, in: sessionID) } },
+                onSend: { text, images in Task { await model.send(text, in: sessionID, images: images) } },
                 onStop: { Task { await model.stop(sessionID) } }
             )
         }
@@ -86,7 +86,10 @@ struct SessionView: View {
 
     private func promptAlreadyStored(_ turn: LiveTurn) -> Bool {
         guard let last = storedMessages.last else { return false }
-        return last.role == "user" && last.content.trimmingCharacters(in: .whitespacesAndNewlines) == turn.prompt
+        let stored = last.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Photos are stored as `@.rbit/attachments/…` references after the typed text.
+        return last.role == "user" && stored.hasPrefix(turn.prompt)
+            && (stored == turn.prompt || stored.contains(PromptText.attachmentMarker))
     }
 
     private func retryLast() {
@@ -217,7 +220,7 @@ struct UserBubble: View {
     var body: some View {
         HStack {
             Spacer(minLength: 48)
-            Text(text)
+            Text(PromptText.visible(text))
                 .font(.rbBodyLarge)
                 .foregroundStyle(RB.text)
                 .padding(.horizontal, 18)

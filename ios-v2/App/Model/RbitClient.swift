@@ -95,9 +95,10 @@ struct RbitClient {
     }
 
     /// `POST /v1/turns`: one agent turn, streamed as NDJSON events until `done`.
-    func turn(prompt: String, sessionID: String?, model: String?, agent: String?, effort: String?)
-        -> AsyncThrowingStream<StreamEvent, Error>
-    {
+    func turn(
+        prompt: String, sessionID: String?, model: String?, agent: String?, effort: String?,
+        images: [OutgoingImage] = []
+    ) -> AsyncThrowingStream<StreamEvent, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
@@ -106,6 +107,9 @@ struct RbitClient {
                     if let model, !model.isEmpty { body["model"] = model }
                     if let agent, !agent.isEmpty { body["agent"] = agent }
                     if let effort, !effort.isEmpty { body["effort"] = effort }
+                    if !images.isEmpty {
+                        body["images"] = images.map { ["mime": $0.mime, "data": $0.data.base64EncodedString()] }
+                    }
                     var req = try request(path: "/v1/turns", method: "POST", body: body)
                     req.timeoutInterval = 3600
                     let (bytes, response) = try await session.bytes(for: req)

@@ -35,6 +35,10 @@
 			isa = PBXBuildFile;
 			fileRef = 98C4D94B5E3648AB3F798559;
 		};
+		4C691C13A3060C48BDB4DBA6 = {
+			isa = PBXBuildFile;
+			fileRef = 2D79FC934C42C30532088F10;
+		};
 		607E4690FE680504945C3831 = {
 			isa = PBXBuildFile;
 			fileRef = CBAC4F78E70819A8B51AFED9;
@@ -42,6 +46,10 @@
 		67FF7C2873752B1444194F95 = {
 			isa = PBXBuildFile;
 			fileRef = 00F07253F7500CE9E4F918E4;
+		};
+		6ACA9714DF04977DAEEE958A = {
+			isa = PBXBuildFile;
+			fileRef = 066F7BEFA86D9EBDE83A8110;
 		};
 		77853B73CA884467644B028D = {
 			isa = PBXBuildFile;
@@ -161,6 +169,12 @@
 			path = Turn.swift;
 			sourceTree = "<group>";
 		};
+		066F7BEFA86D9EBDE83A8110 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PromptText.swift;
+			sourceTree = "<group>";
+		};
 		0F66C572B57812E2646743FC = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -189,6 +203,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = LiveActivityController.swift;
+			sourceTree = "<group>";
+		};
+		2D79FC934C42C30532088F10 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Composer.swift;
 			sourceTree = "<group>";
 		};
 		43D7A1883E9BAFF390C79706 = {
@@ -403,6 +423,7 @@
 			isa = PBXGroup;
 			children = (
 				78AAD2FBA79C79E64DB7ECDB,
+				066F7BEFA86D9EBDE83A8110,
 				B9D8CC7BBC37523CC49AFC69,
 				00F07253F7500CE9E4F918E4,
 			);
@@ -414,6 +435,7 @@
 			children = (
 				CDD37DFCEF4EF69347AF7EE3,
 				AA1D63D430703935AF6DA918,
+				2D79FC934C42C30532088F10,
 				A6DBA3290DC1B9B49A9CE4AC,
 				442707FAFE8DC63D275159B4,
 				28C32C86B1377FDC9965966C,
@@ -550,6 +572,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E4DCBD83CB18D436883886A9,
+				6ACA9714DF04977DAEEE958A,
 				FEE0B369C8F0532FF8F1874E,
 				67FF7C2873752B1444194F95,
 				41ECF6DBB8CABBA727AD2ABF,
@@ -559,6 +582,7 @@
 				7B6FA2508EEB431BECA085F9,
 				77853B73CA884467644B028D,
 				78A6AFE0CA093404FF1861EB,
+				4C691C13A3060C48BDB4DBA6,
 				F17EBCE21FB074C2EDC3DD21,
 				A11E9993CFF10B81BD50EC1E,
 				CA969AF028F3F3F74F1B982D,

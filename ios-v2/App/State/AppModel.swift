@@ -235,13 +235,13 @@ final class AppModel: ObservableObject {
 
     /// Sends a task. Without a session it creates one first, so the screen can open right away.
     @discardableResult
-    func send(_ prompt: String, in sessionID: String?) async -> String? {
+    func send(_ prompt: String, in sessionID: String?, images: [OutgoingImage] = []) async -> String? {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, let client else { return nil }
+        guard !(text.isEmpty && images.isEmpty), let client else { return nil }
         var target = sessionID
         if target == nil {
             do {
-                let created = try await client.createSession(title: String(text.prefix(44)))
+                let created = try await client.createSession(title: String((text.isEmpty ? "Фото" : text).prefix(44)))
                 target = created.id
                 let summary = SessionSummary(
                     id: created.id, title: created.title, createdAt: nil,
@@ -255,11 +255,11 @@ final class AppModel: ObservableObject {
             }
         }
         guard let target else { return nil }
-        startTurn(text, sessionID: target, client: client)
+        startTurn(text, sessionID: target, client: client, images: images)
         return target
     }
 
-    private func startTurn(_ prompt: String, sessionID: String, client: RbitClient) {
+    private func startTurn(_ prompt: String, sessionID: String, client: RbitClient, images: [OutgoingImage] = []) {
         var turn = LiveTurn(sessionID: sessionID, prompt: prompt)
         turn.status = "Начинаю"
         turns[sessionID] = turn
@@ -276,7 +276,8 @@ final class AppModel: ObservableObject {
             prompt: prompt, sessionID: sessionID,
             model: settings.model.isEmpty ? nil : settings.model,
             agent: settings.agent,
-            effort: settings.effort.isEmpty ? nil : settings.effort
+            effort: settings.effort.isEmpty ? nil : settings.effort,
+            images: images
         )
         streamTasks[sessionID]?.cancel()
         streamTasks[sessionID] = Task { [weak self] in
